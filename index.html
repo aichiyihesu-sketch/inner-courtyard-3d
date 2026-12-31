@@ -1,39 +1,79 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>内街后花园｜3D建筑模型</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>南方老式退台庭院住宅 · 3D模型</title>
 <style>
-*{box-sizing:border-box}html,body,#v{margin:0;width:100%;height:100%;overflow:hidden;background:#9b9a91;font-family:system-ui,"Microsoft YaHei",sans-serif}canvas{display:block}header{position:fixed;top:18px;left:20px;color:#fff;text-shadow:0 2px 8px #333;pointer-events:none}header b{display:block;font-size:20px}header small{opacity:.85}.panel{position:fixed;right:14px;top:14px;background:#202522dc;color:#eee;padding:12px;border:1px solid #ffffff33;border-radius:12px;font-size:12px}.panel button{background:#ffffff18;color:#fff;border:1px solid #ffffff30;border-radius:6px;padding:7px;margin:3px}.note{position:fixed;bottom:12px;left:14px;color:white;background:#202522c9;padding:9px 12px;border-radius:8px;font-size:11px;max-width:70%}
-</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script></head>
-<body><div id="v"></div><header><small>ARCHITECTURAL STUDY / 01</small><b>内街后花园 · 三维复原</b><small>基于单张照片的概念性空间重建</small></header>
-<div class="panel">视角与显示<br><button id="front">照片视角</button><button id="top">俯瞰庭院</button><button id="side">侧向观察</button><button id="reset">重置</button><br><label><input id="plants" type="checkbox" checked>庭院绿植</label> <label><input id="context" type="checkbox" checked>周边高层</label></div>
-<div class="note">拖动旋转 · 滚轮缩放 · 右键拖动平移。照片未提供尺寸与背面信息，模型按可见形态比例推定，并非测绘级复原。</div>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#e8e5dc;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+#panel{position:fixed;left:14px;top:14px;z-index:2;background:#ffffffdf;border:1px solid #c9c2b5;border-radius:14px;padding:12px 14px;max-width:270px;box-shadow:0 4px 18px #0002}
+#panel strong{display:block;font-size:14px;margin-bottom:5px;color:#302d28}
+#panel span{font-size:12px;color:#625d54;line-height:1.55}
+#hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#24231fcc;color:white;padding:8px 13px;border-radius:20px;font-size:12px;white-space:nowrap}
+button{border:0;border-radius:9px;background:#4b6256;color:white;padding:7px 10px;margin-top:8px}
+canvas{display:block;touch-action:none}
+</style>
+</head>
+<body>
+<div id="panel"><strong>内街后花园 · 退台住宅</strong><span>概念重建模型｜三层白灰墙体、双坡陶瓦屋顶、右侧弧形露台与内院绿植。可拖动旋转、双指缩放。</span><br><button id="reset">复位视角</button></div>
+<div id="hint">拖动旋转 · 双指 / 滚轮缩放 · 右键平移</div>
 <script type="module">
-import * as T from 'three';import{OrbitControls}from'three/addons/controls/OrbitControls.js';
-const s=new T.Scene();s.background=new T.Color(0x9b9a91);s.fog=new T.Fog(0x9b9a91,35,90);
-const c=new T.PerspectiveCamera(43,innerWidth/innerHeight,.1,180);c.position.set(17,16,23);
-const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(innerWidth,innerHeight);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.15;document.querySelector('#v').append(r.domElement);
-const o=new OrbitControls(c,r.domElement);o.target.set(0,4,0);o.enableDamping=true;o.maxPolarAngle=Math.PI*.49;o.minDistance=9;o.maxDistance=55;
-s.add(new T.HemisphereLight(0xe9e6dc,0x5a5145,2));const sun=new T.DirectionalLight(0xffe6c5,3);sun.position.set(-12,25,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);s.add(sun);
-const M={wall:new T.MeshStandardMaterial({color:0xd1c9b8,roughness:1}),old:new T.MeshStandardMaterial({color:0xaaa18f}),brick:new T.MeshStandardMaterial({color:0x777064}),roof:new T.MeshStandardMaterial({color:0x79634c}),tile:new T.MeshStandardMaterial({color:0x92785b}),dark:new T.MeshStandardMaterial({color:0x272a28}),wood:new T.MeshStandardMaterial({color:0x554536}),metal:new T.MeshStandardMaterial({color:0x777b76,metalness:.5}),glass:new T.MeshStandardMaterial({color:0x52636a}),leaf:new T.MeshStandardMaterial({color:0x526b43}),leaf2:new T.MeshStandardMaterial({color:0x7a8a52}),pot:new T.MeshStandardMaterial({color:0x8c6950})};
-const root=new T.Group(),pg=new T.Group(),cg=new T.Group();s.add(root);root.add(pg,cg);
-function box(g,x,y,z,w,h,d,m){let q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q);return q}
-function beam(g,a,b,rad,m){let A=new T.Vector3(...a),B=new T.Vector3(...b),v=B.clone().sub(A),q=new T.Mesh(new T.CylinderGeometry(rad,rad,v.length(),7),m);q.position.copy(A.add(B).multiplyScalar(.5));q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());q.castShadow=true;g.add(q)}
-box(root,0,-.35,0,24,.5,25,M.old);
-box(root,0,2,-8.2,12.2,4,3.4,M.wall);box(root,0,5.9,-8.2,12.2,3.8,3.4,M.wall);
-box(root,0,.25,-6.43,12.35,.55,.18,M.old);box(root,0,4.05,-6.42,12.4,.18,.22,M.old);box(root,0,7.82,-6.42,12.4,.18,.22,M.old);
-function win(x,y,w=1.05,h=1.65){box(root,x,y,-6.43,w,h,.13,M.dark);box(root,x,y,-6.53,w-.15,h-.16,.035,M.glass);box(root,x,y,-6.58,.07,h,.07,M.wood);box(root,x,y,-6.58,w,.07,.07,M.wood)}
-for(let x of[-4.55,-1.95,1,4.35])win(x,5.85,1.1,1.8);for(let x of[-4.5,-1.55,2.1,4.45])win(x,1.95,.95,1.45);
-box(root,2.95,5.75,-6.38,1,2.2,.16,M.dark);box(root,2.95,5.75,-6.49,.8,2,.04,M.wood);
-let roof=new T.BufferGeometry();roof.setAttribute('position',new T.Float32BufferAttribute([-6.45,7.85,-10.1,6.45,7.85,-10.1,0,9.75,-8.2,-6.45,7.85,-6.3,6.45,7.85,-6.3,0,9.75,-8.2],3));roof.setIndex([0,1,2,3,5,4]);roof.computeVertexNormals();root.add(new T.Mesh(roof,new T.MeshStandardMaterial({color:0x79634c,side:T.DoubleSide})));
-for(let i=0;i<15;i++){let x=-6.1+i*.87;beam(root,[x,7.9,-10],[x,9.7,-8.2],.055,M.tile);beam(root,[x,9.7,-8.2],[x,7.9,-6.4],.055,M.tile)}
-box(root,-8.2,4.2,-.3,.55,8.4,18.5,M.brick);box(root,8.2,5.4,-.2,.55,10.8,18.5,M.brick);box(root,0,5.2,-10.5,17,.45,.5,M.brick);
-box(root,7.35,8.8,-6.2,1.25,9,7.2,M.brick);
-function balcony(x,y,z,w,d){box(root,x,y-.12,z,w,.22,d,M.old);box(root,x,y+.45,z-d/2,w,.08,.08,M.metal);for(let i=0;i<=w/.45;i++)box(root,x-w/2+i*.45,y+.2,z-d/2,.045,.5,.045,M.metal)}
-balcony(-1.4,4.05,-5.55,6.8,1.35);balcony(3.5,7.95,-5.65,4.3,1.35);balcony(-2.8,1.05,-5.3,5,1.25);
-for(let i=0;i<10;i++)box(root,5.55-i*.28,.18+i*.27,-1+i*.53,1.25,.22,.62,M.old);
-function tower(x,z,w,d,h,col){box(cg,x,h/2,z,w,h,d,new T.MeshStandardMaterial({color:col}));for(let y=2;y<h-1;y+=1.1)box(cg,x,y,z-d/2-.03,w*.9,.045,.04,M.glass)}
-tower(-5.8,-15,4.5,3.2,22,0x777b7b);tower(-1.1,-16,4.1,3.5,25,0x858783);tower(4,-16,4.5,3.6,21,0x9a9991);tower(10.5,-13,4.8,4,27,0x777a79);
-function plant(x,z,k=1){let g=new T.Group();g.position.set(x,0,z);pg.add(g);let pot=new T.Mesh(new T.CylinderGeometry(.18*k,.24*k,.48*k,10),M.pot);pot.position.y=.25*k;g.add(pot);for(let i=0;i<8;i++){let a=i*2.4,q=new T.Mesh(new T.SphereGeometry(.32*k,7,6),i%2?M.leaf:M.leaf2);q.scale.y=.6;q.position.set(Math.cos(a)*.25*k,(.8+i%3*.16)*k,Math.sin(a)*.25*k);g.add(q)}}
-for(let p of[[-5,-5,.9],[-3.7,-5,.7],[-1.4,-5,.8],[1.5,-5,.7],[4.7,-5,.9],[-5.9,-2,1.1],[-4.5,1,.9],[-2.7,3.4,1],[0,7,1],[2.4,3.7,.8],[4.7,5.4,1],[6.2,1,.8],[-6,6,1.3]])plant(...p);
-const presets={front:[[17,16,23],[0,4,0]],top:[[.5,29,5],[0,2,0]],side:[[25,12,-3],[0,4,-2]]};function go(k){c.position.set(...presets[k][0]);o.target.set(...presets[k][1]);o.update()}document.querySelector('#front').onclick=()=>go('front');document.querySelector('#top').onclick=()=>go('top');document.querySelector('#side').onclick=()=>go('side');document.querySelector('#reset').onclick=()=>go('front');document.querySelector('#plants').onchange=e=>pg.visible=e.target.checked;document.querySelector('#context').onchange=e=>cg.visible=e.target.checked;
-let grid=new T.GridHelper(30,30,0x77776c,0x77776c);grid.position.y=-.08;root.add(grid);addEventListener('resize',()=>{c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)});function loop(){requestAnimationFrame(loop);o.update();r.render(s,c)}loop();
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8e5dc);
+scene.fog=new THREE.Fog(0xe8e5dc,28,58);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(12,12,17);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,4.2,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.49;controls.minDistance=7;controls.maxDistance=34;
+scene.add(new THREE.HemisphereLight(0xfff4df,0x7c8179,2));
+const sun=new THREE.DirectionalLight(0xffedcf,3.1);sun.position.set(-8,16,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-15;sun.shadow.camera.right=15;sun.shadow.camera.top=20;sun.shadow.camera.bottom=-12;scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const plaster=mat(0xe3ded2),plaster2=mat(0xd4cfc3),tile=mat(0x98583d),tile2=mat(0xb46d4d),wood=mat(0x49382b),glass= new THREE.MeshStandardMaterial({color:0x71878a,roughness:.22,metalness:.12,transparent:true,opacity:.72}),iron=mat(0x292c2a,.48,.65),stone=mat(0xaaa69b),soil=mat(0x51483b),leaf=mat(0x4d7048),leaf2=mat(0x78915b);
+function box(w,h,d,x,y,z,material,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
+function cyl(rt,rb,h,x,y,z,material){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),material);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
+function plant(x,y,z,s=1){cyl(.13*s,.17*s,.22*s,x,y+.11*s,z,soil);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const o=new THREE.Mesh(new THREE.SphereGeometry(.19*s,8,6),i%2?leaf:leaf2);o.scale.set(.75,1.6,.65);o.position.set(x+Math.cos(a)*.15*s,y+.38*s+(i%3)*.08*s,z+Math.sin(a)*.15*s);o.castShadow=true;scene.add(o)}}
+function window(x,y,z,w=1.05,h=1.55){box(w,h,.09,x,y,z,wood);box(w-.15,h-.16,.035,x,y,z+.065,glass,false);box(.055,h,.08,x,y,z+.11,wood,false);box(w,.055,.08,x,y,z+.11,wood,false);box(w,.045,.08,x,y-h/2+.03,z+.11,wood,false)}
+// stone courtyard base and house plinth
+box(15,.25,15,0,-.18,0,stone,false);box(7.6,.55,6.1,0,.15,-.1,plaster2);
+// stepped three-storey building, deeper rear mass with open front terraces
+box(7.4,2.65,5.8,0,1.75,-.15,plaster);
+box(7.2,2.55,4.7,-.1,4.35,-.65,plaster);
+box(6.8,2.5,3.65,-.2,6.9,-1.05,plaster);
+// front terrace slabs and returns
+box(7.7,.22,2.1,-.1,3.08,3.45,plaster2);box(6.9,.22,1.8,-.15,5.65,2.85,plaster2);
+box(6.2,.22,1.45,-.25,8.18,2.25,plaster2);
+// side walls and parapets
+for(const [y,z,w,d] of [[3.25,4.42,7.7,.13],[5.82,3.72,6.9,.13],[8.35,2.95,6.2,.13]]){box(w,.72,d,-.1,y,z,plaster2)}
+// front columns
+for(const [x,z,h,y] of [[-2.7,4.15,2.45,1.95],[0,4.15,2.45,1.95],[2.5,4.15,2.45,1.95],[-2.4,3.45,2.3,4.45],[.2,3.45,2.3,4.45]])cyl(.075,.095,h,x,y,z,plaster2);
+// arched balcony platform on right, two levels
+function curvedBalcony(level,rad=1.65){const cx=2.55,cz=1.35,inner=.22,outer=rad;const shape=new THREE.Shape();shape.absarc(cx,cz,outer,Math.PI*.05,Math.PI*.95,false);shape.absarc(cx,cz,inner,Math.PI*.95,Math.PI*.05,true);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:.2,bevelEnabled:false,curveSegments:32});const mesh=new THREE.Mesh(geo,plaster2);mesh.rotation.x=-Math.PI/2;mesh.position.y=level;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+for(let i=0;i<=18;i++){const a=Math.PI*.05+(Math.PI*.9)*i/18;const x=cx+outer*Math.cos(a),z=cz+outer*Math.sin(a);cyl(.035,.035,.68,x,level+.55,z,iron)}
+const pts=[];for(let i=0;i<=40;i++){const a=Math.PI*.05+(Math.PI*.9)*i/40;pts.push(new THREE.Vector3(cx+outer*Math.cos(a),level+.88,cz+outer*Math.sin(a)))}const curve=new THREE.CatmullRomCurve3(pts);const rail=new THREE.Mesh(new THREE.TubeGeometry(curve,48,.035,8,false),iron);scene.add(rail);
+}
+curvedBalcony(3.22,1.72);curvedBalcony(5.78,1.48);
+// balcony supports
+for(const [x,z] of [[2.0,2.8],[3.0,2.8],[3.75,2.25],[3.9,1.35]]){cyl(.09,.11,2.45,x,1.95,z,plaster2);}
+// doors/windows each floor
+window(-2.35,1.95,2.78,1.0,1.55);window(-.55,1.95,2.78,1.05,1.55);window(1.15,1.95,2.78,.9,1.55);window(3.0,1.95,2.65,.85,1.45);
+window(-2.2,4.5,1.72,1.0,1.55);window(-.35,4.5,1.72,1.0,1.55);window(1.25,4.5,1.72,.9,1.5);
+window(-1.9,7.0,.75,1.0,1.55);window(-.1,7.0,.75,1.0,1.55);window(1.5,7.0,.75,.9,1.5);
+// roof gable: two sloped planes
+const roofY=8.28, ridgeY=10.05, half=4.05, depth=6.3;
+function roofPlane(side){const verts=side<0?[-half,roofY,-3.2,0,ridgeY,-3.2,0,ridgeY,3.1,-half,roofY,3.1]:[0,ridgeY,-3.2,half,roofY,-3.2,half,roofY,3.1,0,ridgeY,3.1];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x98583d,roughness:1,side:THREE.DoubleSide}));m.castShadow=true;m.receiveShadow=true;scene.add(m)}
+roofPlane(-1);roofPlane(1);
+for(let x=-3.8;x<=3.81;x+=.28){const ridge=10.05-Math.abs(x)*(.437);for(let z=-3.12;z<=3.05;z+=.42){const o=new THREE.Mesh(new THREE.BoxGeometry(.25,.055,.38),tile2);o.position.set(x,ridge+.02,z);o.rotation.z=x<0?-.42:.42;o.castShadow=true;scene.add(o)}}
+box(8.25,.18,.22,0,8.25,3.12,wood);
+// terrace pots and greenery
+for(const p of [[-3,3.25,4.0],[-2.5,3.25,3.5],[-.8,3.25,4.1],[1.3,3.25,4.0],[3.3,3.25,2.0],[3.5,5.82,1.7],[2.4,5.82,2.7],[-2.7,5.82,3.1],[-1.2,8.18,2.5],[1.2,8.18,2.6]])plant(...p,.9);
+// inner courtyard ground details and low boundary walls
+box(5.7,.12,4.3,-.2,.02,5.9,mat(0xbcb6a8),false);
+for(let x=-2.9;x<=2.6;x+=.9){box(.75,.08,.75,x,.13,6.0,mat(0xc9c3b7),false)}
+// small courtyard trees
+plant(-3.6,.05,6.0,1.7);plant(3.7,.05,6.3,1.4);plant(-1.8,.05,7.5,1.15);plant(1.8,.05,7.4,1.2);
+// subtle boundary garden wall
+box(.18,2.1,8,-4.1,1.0,1.3,plaster2);box(.18,2.1,8,4.2,1.0,1.3,plaster2);
+const grid=new THREE.GridHelper(18,18,0xaaa69b,0xd0ccc2);grid.position.y=-.04;scene.add(grid);
+document.getElementById('reset').onclick=()=>{camera.position.set(12,12,17);controls.target.set(0,4.2,0);controls.update()};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
 </script></body></html>
